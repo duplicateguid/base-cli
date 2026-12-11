@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: '3'
+
+vars:
+  COVERAGE: '{{.ROOT_DIR}}/artifacts/coverage.out'
+  MIN_COVERAGE: '85'
+
+tasks:
+  default:
+    cmds:
+      - task: build
+      - task: test
+
+  fmt:
+    desc: Format all Go sources
+    cmds:
+      - gofmt -w .
+
+  fmt:check:
+    desc: Fail when a Go source is not gofmt-formatted
+    cmds:
+      - |
+        unformatted="$(gofmt -l .)"
+        if [ -n "$unformatted" ]; then
+          echo "Not gofmt-formatted:" "$unformatted" >&2
+          exit 1
+        fi
+    silent: true
+
+  vet:
+    desc: Run go vet
+    cmds:
+      - go vet ./...
+
+  build:
+    desc: Compile every package for each supported platform
+    cmds:
+      - for:
+          matrix:
+            OS: [linux, darwin, windows]
+        cmd: GOOS={{.ITEM.OS}} CGO_ENABLED=0 go build ./...
+
+  test:
+    desc: Check formatting, vet, race tests, and the coverage gate
+    cmds:
+      - task: fmt:check
+      - task: vet
+      - mkdir -p '{{.ROOT_DIR}}/artifacts'
+      - go test -race -coverprofile='{{.COVERAGE}}' ./...
+      - >-
+        go tool cover -func='{{.COVERAGE}}' |
+        awk -v min='{{.MIN_COVERAGE}}' 'END {gsub("%", "", $3); printf "Statement coverage: %s%%\n", $3;
+        if ($3 + 0 < min) {printf "Coverage must be at least %s%%\n", min > "/dev/stderr"; exit 1}}'
+
+  clean:
+    desc: Remove build artifacts
+    cmds:
+      - rm -rf '{{.ROOT_DIR}}/artifacts/'
