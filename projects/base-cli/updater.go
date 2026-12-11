@@ -53,7 +53,9 @@ func NewUpdater(u UpdateOptions) Updater {
 	if u.Updater != nil {
 		return u.Updater
 	}
-	return updater.New(u.Repo, u.BinaryName, u.StateDir, u.CompletionDest)
+	up := updater.New(u.Repo, u.BinaryName, u.StateDir, u.CompletionDest)
+	up.Host = u.Host
+	return up
 }
 
 // StateDirFunc derives the directory holding update state for binary.

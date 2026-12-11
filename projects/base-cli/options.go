@@ -85,6 +85,10 @@ type UpdateOptions struct {
 	// it every command that runs the root's PersistentPreRunE fails with
 	// ErrRepoRequired. A command that overrides that hook, and help, do not.
 	Repo string
+	// Host is the GitHub host that serves Repo, for a CLI released from GitHub
+	// Enterprise. It defaults to updater.DefaultHost (github.com); GH_HOST does
+	// not change it. Ignored when Updater is substituted.
+	Host string
 	// BinaryName defaults to Options.Use.
 	BinaryName string
 

@@ -5,7 +5,9 @@
 // directory, and completion file path.
 //
 // All GitHub interaction is delegated to the gh CLI so that private-repo
-// authentication is handled transparently.
+// authentication is handled transparently. Every call names its host
+// ([DefaultHost] unless [Updater.Host] says otherwise), so GH_HOST and the
+// hosts gh is logged in to never decide where a release comes from.
 package updater
 
 import (
@@ -24,6 +26,10 @@ import (
 // checkInterval is the minimum time between auto-update checks.
 const checkInterval = 24 * time.Hour
 
+// DefaultHost is the GitHub host releases are drawn from when
+// [Updater.Host] is empty.
+const DefaultHost = "github.com"
+
 // ErrUpdateApplied is returned after a successful update to signal
 // callers that the binary was replaced and the process should be re-executed.
 var ErrUpdateApplied = errors.New("update applied")
@@ -36,6 +42,8 @@ var ErrRepoRequired = errors.New("update repository is not set")
 type Updater struct {
 	// Repo is the GitHub owner/repo for release queries.
 	Repo string
+	// Host is the GitHub host that serves Repo; empty means [DefaultHost].
+	Host string
 	// BinaryName is the CLI executable name (e.g. "mycli", "examplectl").
 	BinaryName string
 	// StateDirFn returns the directory containing the update-state file.
@@ -240,11 +248,25 @@ func updateError(force bool, err error) (string, error) {
 	return "", nil
 }
 
+// host is the GitHub host every gh call names.
+func (u *Updater) host() string {
+	if u.Host == "" {
+		return DefaultHost
+	}
+	return u.Host
+}
+
+// releaseAPI runs a gh api query for path under the repository's releases and
+// returns the fields jq selects.
+func (u *Updater) releaseAPI(path, jq string) (string, error) {
+	return u.RunCmd("gh", "api", "--hostname", u.host(),
+		fmt.Sprintf("repos/%s/releases/%s", u.Repo, path),
+		"--jq", jq)
+}
+
 // latestReleaseTag queries GitHub for the latest release tag.
 func (u *Updater) latestReleaseTag() (string, error) {
-	tag, err := u.RunCmd("gh", "api",
-		fmt.Sprintf("repos/%s/releases/latest", u.Repo),
-		"--jq", ".tag_name")
+	tag, err := u.releaseAPI("latest", ".tag_name")
 	if err != nil {
 		return "", fmt.Errorf("querying latest release: %w", err)
 	}
@@ -259,9 +281,7 @@ func (u *Updater) FetchReleaseBody(tag string) (string, error) {
 	if u.Repo == "" {
 		return "", ErrRepoRequired
 	}
-	body, err := u.RunCmd("gh", "api",
-		fmt.Sprintf("repos/%s/releases/tags/%s", u.Repo, tag),
-		"--jq", ".body")
+	body, err := u.releaseAPI("tags/"+tag, ".body")
 	if err != nil {
 		return "", fmt.Errorf("fetching release body: %w", err)
 	}
@@ -310,7 +330,7 @@ func (u *Updater) downloadAsset(tag, pattern string) (tmpDir string, cleanup fun
 	}
 	cleanup = func() { _ = u.RemoveAll(tmpDir) }
 
-	args := []string{"release", "download", tag, "--repo", u.Repo, "-p", pattern, "-D", tmpDir, "--clobber"}
+	args := []string{"release", "download", tag, "--repo", u.host() + "/" + u.Repo, "-p", pattern, "-D", tmpDir, "--clobber"}
 	if dlErr := u.runGh(args...); dlErr != nil {
 		cleanup()
 		return "", nil, fmt.Errorf("downloading release: %w", dlErr)
