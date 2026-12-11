@@ -28,5 +28,6 @@
 // completion; ExitCodeFor and ExitStatus for exit-code contracts; and the
 // sub-packages output (table/--json/--fields/--wide rendering), picker
 // (filterable pickers and --no-input), ui (styles, the colour Palette and
-// ProgressLine), flagval and config.
+// ProgressLine), flagval, config (strict typed YAML loading) and schema (JSON
+// Schemas for config types).
 package basecli
