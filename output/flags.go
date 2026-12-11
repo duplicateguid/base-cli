@@ -6,7 +6,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"example.com/base-cli/flagval"
+	"github.com/duplicateguid/base-cli/flagval"
 )
 
 // The standard output flags. Register them once, on the root's persistent

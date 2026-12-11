@@ -1,11 +1,11 @@
 // Package basecli holds the cobra/updater wiring that a Go CLI
 // would otherwise hand-copy: root construction, the auto-update
 // PersistentPreRunE hook, the built-in version/completion/update/commands commands, the
-// build-time version variables, and the auto-updater adapter. Execute runs the
+// build-time version variables, and the updater adapter. Execute runs the
 // assembled root through charmbracelet/fang for styled help and errors, while
 // leaving the exit code to the caller.
 //
-// base-cli is a sibling of auto-updater, not part of it. auto-updater is about binary
+// The updater subpackage is separate from the root package. It is about binary
 // replacement; folding cobra into it would force every consumer to depend on
 // cobra just to self-update.
 //

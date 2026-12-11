@@ -26,7 +26,7 @@ type Options struct {
 	// supply a no-op.
 	Setup Hook
 
-	// Update configures the self-update behaviour and the auto-updater adapter.
+	// Update configures the self-update behaviour and the updater adapter.
 	Update UpdateOptions
 
 	// Commands are added to the root alongside the built-in commands.
@@ -75,7 +75,7 @@ type Hook struct {
 	BeforeUpdate bool
 }
 
-// UpdateOptions configures self-update and the auto-updater adapter.
+// UpdateOptions configures self-update and the updater adapter.
 type UpdateOptions struct {
 	// Disabled turns off auto-update and omits the update command entirely.
 	Disabled bool
@@ -106,7 +106,7 @@ type UpdateOptions struct {
 	// BuildInfo.Version, for a CLI that stamps both.
 	UseReleaseVersion bool
 
-	// Updater replaces the auto-updater-backed implementation, chiefly for tests.
+	// Updater replaces the updater-backed implementation, chiefly for tests.
 	Updater Updater
 
 	// NonFatalFailure serves a CLI whose exit contract predates
@@ -117,7 +117,7 @@ type UpdateOptions struct {
 	NonFatalFailure bool
 
 	// Executable and Reexec are the process-replacement seams; they default to
-	// os.Executable and autoupdater.Reexec.
+	// os.Executable and updater.Reexec.
 	Executable func() (string, error)
 	Reexec     func(path string) error
 }

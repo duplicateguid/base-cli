@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"example.com/base-cli/ui"
+	"github.com/duplicateguid/base-cli/ui"
 )
 
 func (a *app) styles() ui.Styles {

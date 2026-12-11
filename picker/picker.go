@@ -15,7 +15,7 @@ import (
 
 	"charm.land/huh/v2"
 
-	"example.com/base-cli/ui"
+	"github.com/duplicateguid/base-cli/ui"
 )
 
 // Item is one candidate a picker offers. Label is what is shown and

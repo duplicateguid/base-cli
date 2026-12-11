@@ -1,4 +1,4 @@
-// Package autoupdater implements CLI self-update via GitHub Releases.
+// Package updater implements CLI self-update via GitHub Releases.
 //
 // It is designed to be shared by multiple CLI tools. Each CLI
 // creates an [Updater] instance configured with its own binary name, state
@@ -6,7 +6,7 @@
 //
 // All GitHub interaction is delegated to the gh CLI so that private-repo
 // authentication is handled transparently.
-package autoupdater
+package updater
 
 import (
 	"errors"

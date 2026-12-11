@@ -2,10 +2,10 @@ package basecli
 
 // Build-time variables injected via ldflags, e.g.
 //
-//	-X example.com/base-cli.Version=<semver>
-//	-X example.com/base-cli.GitCommit=<short-sha>
-//	-X example.com/base-cli.BuildDate=<YYYY-MM-DD>
-//	-X example.com/base-cli.ReleaseVersion=<release-semver>
+//	-X github.com/duplicateguid/base-cli.Version=<semver>
+//	-X github.com/duplicateguid/base-cli.GitCommit=<short-sha>
+//	-X github.com/duplicateguid/base-cli.BuildDate=<YYYY-MM-DD>
+//	-X github.com/duplicateguid/base-cli.ReleaseVersion=<release-semver>
 //
 // A CLI that keeps its own build variables can pass them
 // through Options.Build instead and leave these at their defaults.
