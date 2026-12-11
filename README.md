@@ -34,7 +34,7 @@ its `go.mod`. Its version tags carry that directory as a prefix
 `base-cli/updater` is about binary replacement. Folding cobra into it would force
 every consumer to depend on cobra just to self-update. The root package depends on
 `updater`; the reverse must never be true. It shells out to `gh` to query and
-download GitHub releases.
+download GitHub releases, naming the host on every call.
 
 ## The `Options` surface
 
@@ -73,6 +73,7 @@ an assumption. A nil `Run` is a no-op.
 |---|---|---|---|
 | `Disabled` | `bool` | `false` | Turn off auto-update and omit the `update` command. |
 | `Repo` | `string` | none (required) | Release source repository, `owner/repo`. Required unless `Disabled` is set or `Updater` is substituted; otherwise every command that runs the root's `PersistentPreRunE` fails with `ErrRepoRequired` (one that overrides that hook, and help, do not). |
+| `Host` | `string` | `github.com` | GitHub host that serves `Repo`; set it for GitHub Enterprise. `GH_HOST` and the hosts `gh` is logged in to do not change it. Ignored when `Updater` is substituted. |
 | `BinaryName` | `string` | `Options.Use` | Release asset / state-dir name. |
 | `StateDirEnv` | `string` | `""` | Env var consulted before `XDG_CONFIG_HOME`. |
 | `StateDirEnvIsFilePath` | `bool` | `false` | Treat that env var's value as a file and use its parent directory. |

@@ -7,6 +7,8 @@ import (
 	"testing"
 
 	"github.com/spf13/cobra"
+
+	"github.com/duplicateguid/base-cli/projects/base-cli/updater"
 )
 
 func TestStateDirFunc(t *testing.T) {
@@ -193,5 +195,13 @@ func TestNew_RequiresUpdateRepo(t *testing.T) {
 				t.Errorf("Execute() error = %v", err)
 			}
 		})
+	}
+}
+
+func TestNewUpdater_PassesHost(t *testing.T) {
+	const host = "github.example.com"
+	got, ok := NewUpdater(UpdateOptions{Repo: "owner/repo", Host: host}).(*updater.Updater)
+	if !ok || got.Host != host {
+		t.Errorf("NewUpdater() = %+v, want an updater for host %q", got, host)
 	}
 }
