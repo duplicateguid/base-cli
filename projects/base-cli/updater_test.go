@@ -1,8 +1,12 @@
 package basecli
 
 import (
+	"bytes"
+	"errors"
 	"path/filepath"
 	"testing"
+
+	"github.com/spf13/cobra"
 )
 
 func TestStateDirFunc(t *testing.T) {
@@ -138,5 +142,56 @@ func TestNewUpdater_BuildsAutoUpdaterBackedWhenNoneSupplied(t *testing.T) {
 	})
 	if got == nil {
 		t.Fatal("NewUpdater() returned nil")
+	}
+}
+
+func TestNew_MissingRepoSkipsOverriddenPreRunHook(t *testing.T) {
+	var out bytes.Buffer
+	ran := false
+	own := &cobra.Command{
+		Use:               "own",
+		PersistentPreRunE: func(*cobra.Command, []string) error { return nil },
+		Run:               func(*cobra.Command, []string) { ran = true },
+	}
+	root := New(Options{Use: "mycli", Out: &out, Err: &out, Commands: []*cobra.Command{own},
+		Update: UpdateOptions{StateDir: func() string { return t.TempDir() }}})
+	root.SetArgs([]string{own.Use})
+	if err := root.Execute(); err != nil || !ran {
+		t.Errorf("Execute() error = %v, ran = %v; want the command to run", err, ran)
+	}
+}
+
+func TestNew_RequiresUpdateRepo(t *testing.T) {
+	tests := []struct {
+		name    string
+		update  UpdateOptions
+		args    []string
+		wantErr bool
+	}{
+		{name: "no repo fails a built-in command", args: []string{CommandVersion}, wantErr: true},
+		{name: "no repo fails update", args: []string{CommandUpdate}, wantErr: true},
+		{name: "disabled needs no repo", update: UpdateOptions{Disabled: true}, args: []string{CommandVersion}},
+		{name: "substituted updater needs no repo", update: UpdateOptions{Updater: &fakeUpdater{}}, args: []string{CommandVersion}},
+		{name: "repo is enough", update: UpdateOptions{Repo: "owner/repo"}, args: []string{CommandVersion}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Keep the real updater of the "repo is enough" case offline.
+			t.Setenv("MYCLI_NO_UPDATE_CHECK", "1")
+			update := tt.update
+			update.StateDir = func() string { return t.TempDir() }
+			var out bytes.Buffer
+			root := New(Options{Use: "mycli", Out: &out, Err: &out, Update: update})
+			root.SetOut(&out)
+			root.SetArgs(tt.args)
+
+			err := root.Execute()
+			if got := errors.Is(err, ErrRepoRequired); got != tt.wantErr {
+				t.Errorf("Execute() error = %v, want ErrRepoRequired: %v", err, tt.wantErr)
+			}
+			if !tt.wantErr && err != nil {
+				t.Errorf("Execute() error = %v", err)
+			}
+		})
 	}
 }

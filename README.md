@@ -11,6 +11,7 @@ behind two calls:
 root := basecli.New(basecli.Options{
     Use:   "mytool",
     Short: "…",
+    Update: basecli.UpdateOptions{Repo: "owner/mytool"}, // required for self-update
 })
 if err := basecli.Execute(context.Background(), root); err != nil {
     os.Exit(1) // the error has already been printed; see "Exit codes"
@@ -71,7 +72,7 @@ an assumption. A nil `Run` is a no-op.
 | Field | Type | Default | Purpose |
 |---|---|---|---|
 | `Disabled` | `bool` | `false` | Turn off auto-update and omit the `update` command. |
-| `Repo` | `string` | `DefaultRepo` | Release source repository. `DefaultRepo` is the placeholder `owner/mycli`, so set this in a real CLI. |
+| `Repo` | `string` | none (required) | Release source repository, `owner/repo`. Required unless `Disabled` is set or `Updater` is substituted; otherwise every command that runs the root's `PersistentPreRunE` fails with `ErrRepoRequired` (one that overrides that hook, and help, do not). |
 | `BinaryName` | `string` | `Options.Use` | Release asset / state-dir name. |
 | `StateDirEnv` | `string` | `""` | Env var consulted before `XDG_CONFIG_HOME`. |
 | `StateDirEnvIsFilePath` | `bool` | `false` | Treat that env var's value as a file and use its parent directory. |

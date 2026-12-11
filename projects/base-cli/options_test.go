@@ -45,10 +45,10 @@ func TestUpdateOptions_normalize(t *testing.T) {
 		wantBinary string
 	}{
 		{
-			name:       "empty Repo/BinaryName default from DefaultRepo and use",
+			name:       "empty BinaryName defaults from use, Repo has no default",
 			in:         UpdateOptions{},
 			use:        "mycli",
-			wantRepo:   DefaultRepo,
+			wantRepo:   "",
 			wantBinary: "mycli",
 		},
 		{

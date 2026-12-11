@@ -18,6 +18,9 @@ var (
 type app struct {
 	opts    Options
 	updater Updater
+	// configErr is a misconfiguration New cannot return, reported by every
+	// command instead.
+	configErr error
 }
 
 // New builds a fully wired root command: silenced usage/errors, the
@@ -28,6 +31,7 @@ type app struct {
 // fang's styled help and errors and a hidden man command.
 func New(opts Options) *cobra.Command {
 	a := &app{opts: opts.normalize()}
+	a.configErr = a.opts.Update.validate()
 	if !a.opts.Update.Disabled {
 		a.updater = NewUpdater(a.opts.Update)
 	}
@@ -78,6 +82,9 @@ func (a *app) addBuiltins(root *cobra.Command) {
 // runs first by default, because it needs nothing but the release tooling and so
 // still works when the CLI's own config is missing or invalid.
 func (a *app) persistentPreRunE(cmd *cobra.Command, args []string) error {
+	if a.configErr != nil {
+		return a.configErr
+	}
 	if a.opts.Setup.BeforeUpdate {
 		if err := a.runSetup(cmd, args); err != nil {
 			return err
