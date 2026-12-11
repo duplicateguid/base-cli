@@ -1,6 +1,6 @@
 //go:build !windows
 
-package autoupdater
+package updater
 
 import (
 	"os"

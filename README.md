@@ -378,10 +378,10 @@ failures. `basecli.ExitStatus(execute, fallback)` runs `execute` and returns the
 Stamp either the package-level variables or `Options.Build`:
 
 ```
--X example.com/base-cli.Version=<semver>
--X example.com/base-cli.GitCommit=<short-sha>
--X example.com/base-cli.BuildDate=<YYYY-MM-DD>
--X example.com/base-cli.ReleaseVersion=<release-semver>
+-X github.com/duplicateguid/base-cli.Version=<semver>
+-X github.com/duplicateguid/base-cli.GitCommit=<short-sha>
+-X github.com/duplicateguid/base-cli.BuildDate=<YYYY-MM-DD>
+-X github.com/duplicateguid/base-cli.ReleaseVersion=<release-semver>
 ```
 
 `ReleaseVersion` is the containing multi-CLI release, which may differ from the

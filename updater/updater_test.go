@@ -1,4 +1,4 @@
-package autoupdater
+package updater
 
 import (
 	"errors"

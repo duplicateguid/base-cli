@@ -1,4 +1,4 @@
-module example.com/base-cli
+module github.com/duplicateguid/base-cli
 
 go 1.27.4
 
@@ -9,7 +9,6 @@ require (
 	charm.land/huh/v2 v2.0.3
 	charm.land/lipgloss/v2 v2.1.1
 	github.com/charmbracelet/colorprofile v0.4.3
-	example.com/auto-updater v0.0.0
 	github.com/muesli/mango-cobra v1.3.0
 	github.com/muesli/roff v0.1.0
 	github.com/spf13/cobra v1.10.2
@@ -55,5 +54,3 @@ require (
 	golang.org/x/text v0.44.0 // indirect
 	gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c // indirect
 )
-
-replace example.com/auto-updater => ../auto-updater

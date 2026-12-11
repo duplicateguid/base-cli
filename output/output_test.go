@@ -9,7 +9,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 
-	"example.com/base-cli/ui"
+	"github.com/duplicateguid/base-cli/ui"
 )
 
 // fixedNow is the clock every relative timestamp in these tests is measured

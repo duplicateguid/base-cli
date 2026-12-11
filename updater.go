@@ -4,7 +4,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"example.com/auto-updater"
+	"github.com/duplicateguid/base-cli/updater"
 )
 
 // DefaultRepo is the GitHub repository used when a CLI does not override it.
@@ -19,16 +19,16 @@ const completionSuffix = ".completion"
 
 // ErrUpdateApplied is the sentinel returned once a newer binary is in place and
 // the process should re-exec.
-var ErrUpdateApplied = autoupdater.ErrUpdateApplied
+var ErrUpdateApplied = updater.ErrUpdateApplied
 
-// Reexec re-exports auto-updater's platform-specific process replacement so that
-// consumers do not need to import auto-updater directly.
-var Reexec = autoupdater.Reexec
+// Reexec re-exports the updater package's platform-specific process replacement so that
+// consumers do not need to import the updater package directly.
+var Reexec = updater.Reexec
 
 // autoUpdaterReexec is the default process-replacement seam used by app.
-var autoUpdaterReexec = autoupdater.Reexec
+var autoUpdaterReexec = updater.Reexec
 
-// Updater is the slice of auto-updater that base-cli depends on. It is an interface
+// Updater is the slice of the updater package that base-cli depends on. It is an interface
 // so a consumer — or a test — can substitute its own implementation.
 type Updater interface {
 	CheckAndUpdate(currentVersion string) (string, error)
@@ -36,12 +36,12 @@ type Updater interface {
 	FetchReleaseBody(tag string) (string, error)
 }
 
-// NewUpdater builds an auto-updater-backed Updater from normalized options.
+// NewUpdater builds an updater-backed Updater from normalized options.
 func NewUpdater(u UpdateOptions) Updater {
 	if u.Updater != nil {
 		return u.Updater
 	}
-	return autoupdater.New(u.Repo, u.BinaryName, u.StateDir, u.CompletionDest)
+	return updater.New(u.Repo, u.BinaryName, u.StateDir, u.CompletionDest)
 }
 
 // StateDirFunc derives the directory holding update state for binary.

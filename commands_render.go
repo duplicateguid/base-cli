@@ -7,7 +7,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 
-	"example.com/base-cli/ui"
+	"github.com/duplicateguid/base-cli/ui"
 )
 
 // Tree-drawing glyphs, each four cells wide so every level indents equally.

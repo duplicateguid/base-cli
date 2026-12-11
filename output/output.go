@@ -22,7 +22,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 
-	"example.com/base-cli/ui"
+	"github.com/duplicateguid/base-cli/ui"
 )
 
 // Kind classifies a column's value so the renderer knows how to compact it for
