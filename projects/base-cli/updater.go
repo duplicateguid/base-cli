@@ -4,7 +4,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/duplicateguid/base-cli/updater"
+	"github.com/duplicateguid/base-cli/projects/base-cli/updater"
 )
 
 // DefaultRepo is the GitHub repository used when a CLI does not override it.

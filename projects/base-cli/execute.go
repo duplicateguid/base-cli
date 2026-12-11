@@ -12,7 +12,7 @@ import (
 	"github.com/charmbracelet/colorprofile"
 	"github.com/spf13/cobra"
 
-	"github.com/duplicateguid/base-cli/ui"
+	"github.com/duplicateguid/base-cli/projects/base-cli/ui"
 )
 
 // ErrorHandler prints an error returned by the command tree. w is already a

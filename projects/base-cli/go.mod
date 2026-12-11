@@ -1,4 +1,4 @@
-module github.com/duplicateguid/base-cli
+module github.com/duplicateguid/base-cli/projects/base-cli
 
 go 1.27.4
 

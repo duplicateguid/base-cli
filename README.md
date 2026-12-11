@@ -20,11 +20,13 @@ if err := basecli.Execute(context.Background(), root); err != nil {
 ## Install
 
 ```sh
-go get github.com/duplicateguid/base-cli
+go get github.com/duplicateguid/base-cli/projects/base-cli
 ```
 
-Requires the Go version declared in `go.mod`. Until the first tag is published,
-`go get` resolves a pseudo-version.
+The module lives in `projects/base-cli` and requires the Go version declared in
+its `go.mod`. Its version tags carry that directory as a prefix
+(`projects/base-cli/vX.Y.Z`); `go get` takes the plain version, as in
+`...@vX.Y.Z`. Until the first tag is published, it resolves a pseudo-version.
 
 ## Why `updater` is a separate package
 
@@ -389,10 +391,10 @@ failures. `basecli.ExitStatus(execute, fallback)` runs `execute` and returns the
 Stamp either the package-level variables or `Options.Build`:
 
 ```
--X github.com/duplicateguid/base-cli.Version=<semver>
--X github.com/duplicateguid/base-cli.GitCommit=<short-sha>
--X github.com/duplicateguid/base-cli.BuildDate=<YYYY-MM-DD>
--X github.com/duplicateguid/base-cli.ReleaseVersion=<release-semver>
+-X github.com/duplicateguid/base-cli/projects/base-cli.Version=<semver>
+-X github.com/duplicateguid/base-cli/projects/base-cli.GitCommit=<short-sha>
+-X github.com/duplicateguid/base-cli/projects/base-cli.BuildDate=<YYYY-MM-DD>
+-X github.com/duplicateguid/base-cli/projects/base-cli.ReleaseVersion=<release-semver>
 ```
 
 `ReleaseVersion` is the containing multi-CLI release, which may differ from the
@@ -447,8 +449,8 @@ byte-identical to cobra's and never contains escape sequences.
 
 ## Development
 
-The Go version is pinned in `mise.toml`. [Task](https://taskfile.dev/) runs the
-checks:
+The Go version is pinned in `mise.toml`. [Task](https://taskfile.dev/), run from
+the repository root, runs the checks in `projects/base-cli`:
 
 | Task | Does |
 |---|---|

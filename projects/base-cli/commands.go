@@ -10,8 +10,8 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"github.com/duplicateguid/base-cli/output"
-	"github.com/duplicateguid/base-cli/ui"
+	"github.com/duplicateguid/base-cli/projects/base-cli/output"
+	"github.com/duplicateguid/base-cli/projects/base-cli/ui"
 )
 
 // CommandsSchemaVersion is the version of the JSON document `commands --json`
