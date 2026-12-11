@@ -877,3 +877,30 @@ func contains(s, substr string) bool {
 	return len(s) >= len(substr) && (s == substr || len(substr) == 0 ||
 		(len(s) > 0 && strings.Contains(s, substr)))
 }
+
+func TestUpdater_RequiresRepo(t *testing.T) {
+	tests := []struct {
+		name string
+		call func(*Updater) error
+	}{
+		{"automatic check", func(u *Updater) error {
+			_, err := u.CheckAndUpdate("1.0.0")
+			return err
+		}},
+		{"forced update", func(u *Updater) error {
+			_, err := u.ForceUpdate("1.0.0")
+			return err
+		}},
+		{"release notes", func(u *Updater) error {
+			_, err := u.FetchReleaseBody("v1.0.0")
+			return err
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := tt.call(&Updater{}); !errors.Is(err, ErrRepoRequired) {
+				t.Errorf("error = %v, want ErrRepoRequired", err)
+			}
+		})
+	}
+}

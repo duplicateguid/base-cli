@@ -28,6 +28,9 @@ const checkInterval = 24 * time.Hour
 // callers that the binary was replaced and the process should be re-executed.
 var ErrUpdateApplied = errors.New("update applied")
 
+// ErrRepoRequired reports that no release repository is configured.
+var ErrRepoRequired = errors.New("update repository is not set")
+
 // Updater holds the configuration and injectable dependencies for the
 // self-update mechanism. Create one with [New].
 type Updater struct {
@@ -172,6 +175,10 @@ func (u *Updater) report(force bool, msg string) {
 }
 
 func (u *Updater) doUpdate(currentVersion string, force bool) (string, error) {
+	if u.Repo == "" {
+		return "", ErrRepoRequired
+	}
+
 	if currentVersion == "" || currentVersion == "dev" {
 		return "", nil
 	}
@@ -249,6 +256,9 @@ func (u *Updater) latestReleaseTag() (string, error) {
 
 // FetchReleaseBody retrieves the body/notes for a given release tag.
 func (u *Updater) FetchReleaseBody(tag string) (string, error) {
+	if u.Repo == "" {
+		return "", ErrRepoRequired
+	}
 	body, err := u.RunCmd("gh", "api",
 		fmt.Sprintf("repos/%s/releases/tags/%s", u.Repo, tag),
 		"--jq", ".body")

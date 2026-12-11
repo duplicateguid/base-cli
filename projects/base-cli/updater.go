@@ -1,14 +1,12 @@
 package basecli
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 
 	"github.com/duplicateguid/base-cli/projects/base-cli/updater"
 )
-
-// DefaultRepo is the GitHub repository used when a CLI does not override it.
-const DefaultRepo = "owner/mycli"
 
 // configDirName is the conventional per-user configuration directory.
 const configDirName = ".config"
@@ -20,6 +18,11 @@ const completionSuffix = ".completion"
 // ErrUpdateApplied is the sentinel returned once a newer binary is in place and
 // the process should re-exec.
 var ErrUpdateApplied = updater.ErrUpdateApplied
+
+// ErrRepoRequired is returned, wrapped, by the root's PersistentPreRunE of a CLI
+// that has
+// self-update enabled but names no release repository.
+var ErrRepoRequired = updater.ErrRepoRequired
 
 // Reexec re-exports the updater package's platform-specific process replacement so that
 // consumers do not need to import the updater package directly.
@@ -34,6 +37,15 @@ type Updater interface {
 	CheckAndUpdate(currentVersion string) (string, error)
 	ForceUpdate(currentVersion string) (string, error)
 	FetchReleaseBody(tag string) (string, error)
+}
+
+// validate reports a configuration that cannot self-update: updates are enabled,
+// no Updater is substituted and there is no repository to update from.
+func (u UpdateOptions) validate() error {
+	if u.Disabled || u.Updater != nil || u.Repo != "" {
+		return nil
+	}
+	return fmt.Errorf(`%w: set UpdateOptions.Repo to "owner/repo", or set UpdateOptions.Disabled`, ErrRepoRequired)
 }
 
 // NewUpdater builds an updater-backed Updater from normalized options.

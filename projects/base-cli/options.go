@@ -80,8 +80,10 @@ type UpdateOptions struct {
 	// Disabled turns off auto-update and omits the update command entirely.
 	Disabled bool
 
-	// Repo is the GitHub repository releases are drawn from.
-	// Defaults to DefaultRepo.
+	// Repo is the GitHub repository releases are drawn from, as "owner/repo".
+	// It is required unless Disabled is set or Updater is substituted; without
+	// it every command that runs the root's PersistentPreRunE fails with
+	// ErrRepoRequired. A command that overrides that hook, and help, do not.
 	Repo string
 	// BinaryName defaults to Options.Use.
 	BinaryName string
@@ -137,9 +139,6 @@ func (o Options) normalize() Options {
 
 func (u UpdateOptions) normalize(use string) UpdateOptions {
 	out := u
-	if out.Repo == "" {
-		out.Repo = DefaultRepo
-	}
 	if out.BinaryName == "" {
 		out.BinaryName = use
 	}

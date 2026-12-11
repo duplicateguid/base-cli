@@ -15,13 +15,13 @@
 //		Use:   "mytool",
 //		Short: "…",
 //		Setup: basecli.Hook{Run: loadConfig, Exempt: basecli.Exemption{Commands: []string{"init"}}},
-//		Update: basecli.UpdateOptions{StateDirEnv: "MYTOOL_CONFIG"},
+//		Update: basecli.UpdateOptions{Repo: "owner/mytool", StateDirEnv: "MYTOOL_CONFIG"},
 //		Commands: []*cobra.Command{newFooCmd(), newBarCmd()},
 //	})
 //	err := basecli.Execute(ctx, root) // prints err once; the caller picks the exit code
 //
-// Every field has a working default, so the zero-configuration case is just
-// Use and Short.
+// Every other field has a working default. Update.Repo is required unless
+// self-update is disabled or Update.Updater is substituted.
 //
 // Beyond root wiring, base-cli provides:
 // SilentCompletion, StaticCompletion and RegisterCompletions for shell
