@@ -21,14 +21,14 @@ func TestForceUpdate_NonFatalFailure(t *testing.T) {
 			nonFatalFailure: false,
 			forceErr:        nil,
 			wantErr:         false,
-			wantOut:         "Already up to date.\n",
+			wantOut:         upToDateMessage + "\n",
 		},
 		{
 			name:            "success, non-fatal set",
 			nonFatalFailure: true,
 			forceErr:        nil,
 			wantErr:         false,
-			wantOut:         "Already up to date.\n",
+			wantOut:         upToDateMessage + "\n",
 		},
 		{
 			name:            "failure, non-fatal unset returns the error",
@@ -49,7 +49,8 @@ func TestForceUpdate_NonFatalFailure(t *testing.T) {
 		tt := tt
 		t.Run(tt.name, func(t *testing.T) {
 			opts := Options{
-				Use: "mycli",
+				Use:   "mycli",
+				Build: BuildInfo{Version: "1.0.0"},
 				Update: UpdateOptions{
 					Updater:         &fakeUpdater{forceErrVal: tt.forceErr},
 					NonFatalFailure: tt.nonFatalFailure,
@@ -77,6 +78,42 @@ func TestForceUpdate_NonFatalFailure(t *testing.T) {
 			}
 			if got := errOut.String(); got != tt.wantErrOut {
 				t.Errorf("stderr = %q, want %q", got, tt.wantErrOut)
+			}
+		})
+	}
+}
+
+func TestForceUpdate_NothingInstalledMessage(t *testing.T) {
+	tests := []struct {
+		name  string
+		build BuildInfo
+		useRV bool
+		want  string
+	}{
+		{"released build", BuildInfo{Version: "1.0.0"}, false, upToDateMessage},
+		{"unstamped build", BuildInfo{}, false, devBuildMessage},
+		{"dev release version", BuildInfo{Version: "1.0.0", ReleaseVersion: DefaultVersion}, true, devBuildMessage},
+		{"released multi-CLI build", BuildInfo{ReleaseVersion: "1.0.0"}, true, upToDateMessage},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := New(Options{
+				Use:   "mycli",
+				Build: tt.build,
+				Update: UpdateOptions{
+					Updater:           &fakeUpdater{},
+					UseReleaseVersion: tt.useRV,
+				},
+			})
+			var out bytes.Buffer
+			root.SetOut(&out)
+			root.SetArgs([]string{CommandUpdate})
+
+			if err := root.Execute(); err != nil {
+				t.Fatal(err)
+			}
+			if got := out.String(); got != tt.want+"\n" {
+				t.Errorf("stdout = %q, want %q", got, tt.want+"\n")
 			}
 		})
 	}

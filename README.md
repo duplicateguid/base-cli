@@ -85,6 +85,9 @@ an assumption. A nil `Run` is a no-op.
 | `Executable`, `Reexec` | funcs | `os.Executable`, `updater.Reexec` | Process-replacement seams. |
 | `NonFatalFailure` | `bool` | `false` | When set, a failed on-demand `update` is reported as `update failed: <reason>` on stderr and the command exits `0` instead of returning the error. For CLIs whose exit contract predates base-cli. |
 
+A build whose compared version is `dev` (nothing stamped) never self-updates:
+`update` says so without querying GitHub.
+
 ### Release assets
 
 An update downloads one asset from the release, chosen by the running binary's

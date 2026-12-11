@@ -7,6 +7,11 @@ import (
 	"github.com/spf13/cobra"
 )
 
+const (
+	upToDateMessage = "Already up to date."
+	devBuildMessage = "Development builds do not self-update."
+)
+
 const updateLongTemplate = `Check GitHub for a newer %[1]s release and, if one is available, download
 and install it. This runs regardless of the auto-update setting.
 
@@ -32,8 +37,17 @@ func (a *app) forceUpdate(cmd *cobra.Command) error {
 	if err != nil {
 		return a.reportUpdateFailure(cmd, err)
 	}
-	_, err = fmt.Fprintln(cmd.OutOrStdout(), "Already up to date.")
+	_, err = fmt.Fprintln(cmd.OutOrStdout(), a.noUpdateMessage())
 	return err
+}
+
+// noUpdateMessage explains why `update` installed nothing. A development build
+// is never compared with a release, so it is not reported as up to date.
+func (a *app) noUpdateMessage() string {
+	if a.updateVersion() == DefaultVersion {
+		return devBuildMessage
+	}
+	return upToDateMessage
 }
 
 // reportUpdateFailure wraps an update failure as "update failed: <reason>".

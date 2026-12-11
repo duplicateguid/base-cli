@@ -21,7 +21,9 @@
 //	err := basecli.Execute(ctx, root) // prints err once; the caller picks the exit code
 //
 // Every other field has a working default. Update.Repo is required unless
-// self-update is disabled or Update.Updater is substituted.
+// self-update is disabled or Update.Updater is substituted. Releases come from
+// github.com unless Update.Host names another host, and a development build
+// never self-updates.
 //
 // Beyond root wiring, base-cli provides:
 // SilentCompletion, StaticCompletion and RegisterCompletions for shell
