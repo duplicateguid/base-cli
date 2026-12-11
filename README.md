@@ -1,9 +1,9 @@
 # base-cli
 
-`base-cli` is the shared cobra/updater scaffolding for Go CLIs. It
+`base-cli` is shared cobra/updater scaffolding for Go CLIs. It
 holds the wiring every CLI would otherwise hand-copy — root construction, the
 auto-update `PersistentPreRunE` hook, the `version` / `completion` / `update` /
-`commands` commands (plus a hidden `man`), the build-time version variables, the `auto-updater` adapter,
+`commands` commands (plus a hidden `man`), the build-time version variables, the `updater` adapter,
 and [fang](https://github.com/charmbracelet/fang)-styled help and errors —
 behind two calls:
 
@@ -17,11 +17,21 @@ if err := basecli.Execute(context.Background(), root); err != nil {
 }
 ```
 
-## Why it is a sibling of `auto-updater`, not part of it
+## Install
 
-`auto-updater` is about binary replacement. Folding cobra into it would force
-every consumer to depend on cobra just to self-update. `base-cli` depends on
-`auto-updater`; the reverse must never be true.
+```sh
+go get github.com/duplicateguid/base-cli
+```
+
+Requires the Go version declared in `go.mod`. Until the first tag is published,
+`go get` resolves a pseudo-version.
+
+## Why `updater` is a separate package
+
+`base-cli/updater` is about binary replacement. Folding cobra into it would force
+every consumer to depend on cobra just to self-update. The root package depends on
+`updater`; the reverse must never be true. It shells out to `gh` to query and
+download GitHub releases.
 
 ## The `Options` surface
 
@@ -31,7 +41,7 @@ every consumer to depend on cobra just to self-update. `base-cli` depends on
 | `Short`, `Long` | `string` | — | Root help text. |
 | `Build` | `BuildInfo` | ldflag vars | Version identity; empty fields fall back to the package-level ldflag variables. |
 | `Setup` | `Hook` | zero (no-op) | Extension point for config loading / credential resolution. |
-| `Update` | `UpdateOptions` | see below | Self-update behaviour and the `auto-updater` adapter. |
+| `Update` | `UpdateOptions` | see below | Self-update behaviour and the `updater` adapter. |
 | `Commands` | `[]*cobra.Command` | `nil` | The CLI's own commands. |
 | `PersistentFlags` | `func(*pflag.FlagSet)` | `nil` | Registers global flags on the root. |
 | `Out`, `Err` | `io.Writer` | `os.Stdout` / `os.Stderr` | Output streams. |
@@ -59,7 +69,7 @@ an assumption. A nil `Run` is a no-op.
 | Field | Type | Default | Purpose |
 |---|---|---|---|
 | `Disabled` | `bool` | `false` | Turn off auto-update and omit the `update` command. |
-| `Repo` | `string` | `DefaultRepo` | Release source repository. |
+| `Repo` | `string` | `DefaultRepo` | Release source repository. `DefaultRepo` is the placeholder `owner/mycli`, so set this in a real CLI. |
 | `BinaryName` | `string` | `Options.Use` | Release asset / state-dir name. |
 | `StateDirEnv` | `string` | `""` | Env var consulted before `XDG_CONFIG_HOME`. |
 | `StateDirEnvIsFilePath` | `bool` | `false` | Treat that env var's value as a file and use its parent directory. |
@@ -67,8 +77,8 @@ an assumption. A nil `Run` is a no-op.
 | `CompletionDest` | `func() string` | `~/.config/<binary>.completion` | Where generated bash completion is written. |
 | `Exempt` | `Exemption` | `DefaultUpdateExempt` | Commands that must not trigger an update check. |
 | `UseReleaseVersion` | `bool` | `false` | Compare `BuildInfo.ReleaseVersion` rather than `Version`. |
-| `Updater` | `Updater` | `auto-updater`-backed | Substitute implementation (tests, custom transport). |
-| `Executable`, `Reexec` | funcs | `os.Executable`, `autoupdater.Reexec` | Process-replacement seams. |
+| `Updater` | `Updater` | `updater`-backed | Substitute implementation (tests, custom transport). |
+| `Executable`, `Reexec` | funcs | `os.Executable`, `updater.Reexec` | Process-replacement seams. |
 | `NonFatalFailure` | `bool` | `false` | When set, a failed on-demand `update` is reported as `update failed: <reason>` on stderr and the command exits `0` instead of returning the error. For CLIs whose exit contract predates base-cli. |
 
 ### `Exemption`
@@ -168,6 +178,7 @@ lists are `[]`, never `null`.
 - **`base-cli/flagval`** — `flagval.Bool(cmd, name)` / `flagval.String(cmd, name)`
   read a flag, treating an unregistered one as its zero value, so a helper can
   read a global flag without caring which command it runs under.
+- **`base-cli/updater`** — release checks, binary replacement and re-exec.
 - **`base-cli/config`** — the optional viper + yaml loader behind `Setup`. A
   missing config file is not an error, so each CLI decides for itself whether an
   absent file is fatal.
@@ -175,7 +186,7 @@ lists are `[]`, never `null`.
 ## The standard global flags
 
 Every base-cli-based CLI registers the same output and interaction flags on its
-root, so `--json` means the same thing everywhere. For example:
+root, so `--json` means the same thing everywhere:
 
 ```go
 root := basecli.New(basecli.Options{
@@ -434,12 +445,17 @@ os.Exit(basecli.ExitStatus(cmd.Execute, basecli.ExitUsage)) // 0 for nil
 Shell completion (`__complete` / `__completeNoDesc`) is untouched: its output is
 byte-identical to cobra's and never contains escape sequences.
 
-## Status
+## Development
 
-`base-cli` ships with unit tests: roughly **94%** statement coverage overall —
-about 94% for the root package, 90% for `config`, and 96–100% for `output`,
-`picker` and `flagval`. `ui` is the outlier at about **80%**, deliberately so:
-the remaining uncovered statements are the `bubbletea` program loop and the
-`huh` confirm run, which only execute against a real TTY and cannot be driven
-from `go test`. The decision logic around them — TTY detection, the `NO_COLOR`
-fallback, and the plain-text degradation each surface selects — is covered.
+The Go version is pinned in `mise.toml`. [Task](https://taskfile.dev/) runs the
+checks:
+
+| Task | Does |
+|---|---|
+| `task test` | `gofmt` check, `go vet`, race tests, and an 85% statement coverage gate |
+| `task build` | Compiles every package for Linux, macOS and Windows |
+| `task fmt` | Formats the sources |
+
+`ui` has the lowest coverage (about 80%): the uncovered statements are the
+`bubbletea` program loop and the `huh` confirm run, which need a real TTY. The
+decision logic around them is covered.
