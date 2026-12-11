@@ -4,6 +4,7 @@ version: '3'
 vars:
   COVERAGE: '{{.ROOT_DIR}}/artifacts/coverage.out'
   MIN_COVERAGE: '85'
+  MODULE_DIR: projects/base-cli
 
 tasks:
   default:
@@ -13,11 +14,13 @@ tasks:
 
   fmt:
     desc: Format all Go sources
+    dir: '{{.MODULE_DIR}}'
     cmds:
       - gofmt -w .
 
   fmt:check:
     desc: Fail when a Go source is not gofmt-formatted
+    dir: '{{.MODULE_DIR}}'
     cmds:
       - |
         unformatted="$(gofmt -l .)"
@@ -29,11 +32,13 @@ tasks:
 
   vet:
     desc: Run go vet
+    dir: '{{.MODULE_DIR}}'
     cmds:
       - go vet ./...
 
   build:
     desc: Compile every package for each supported platform
+    dir: '{{.MODULE_DIR}}'
     cmds:
       - for:
           matrix:
@@ -42,6 +47,7 @@ tasks:
 
   test:
     desc: Check formatting, vet, race tests, and the coverage gate
+    dir: '{{.MODULE_DIR}}'
     cmds:
       - task: fmt:check
       - task: vet
