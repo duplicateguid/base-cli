@@ -84,6 +84,23 @@ an assumption. A nil `Run` is a no-op.
 | `Executable`, `Reexec` | funcs | `os.Executable`, `updater.Reexec` | Process-replacement seams. |
 | `NonFatalFailure` | `bool` | `false` | When set, a failed on-demand `update` is reported as `update failed: <reason>` on stderr and the command exits `0` instead of returning the error. For CLIs whose exit contract predates base-cli. |
 
+### Release assets
+
+An update downloads one asset from the release, chosen by the running binary's
+`GOOS` and `GOARCH`. `<name>` is `UpdateOptions.BinaryName`.
+
+| OS / arch | Asset name |
+|---|---|
+| linux/amd64 | `<name>` |
+| linux, any other arch (`arm64`, `arm`, `386`, …) | `<name>-linux-<arch>` |
+| darwin, every arch (`amd64`, `arm64`) | `<name>-darwin-<arch>` |
+| windows/amd64 | `<name>.exe` |
+| windows, any other arch (`arm64`, `386`, …) | `<name>-windows-<arch>.exe` |
+| any other OS, every arch | `<name>-<os>-<arch>` |
+
+Publish an asset for each platform you support. When the release has none for a
+platform, the download fails and the installed binary is left as it is.
+
 ### `Exemption`
 
 The exempt-command sets differ between CLIs, so they

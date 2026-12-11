@@ -365,7 +365,7 @@ func (u *Updater) installWithSudo(tag, targetDir, pattern string) error {
 	owner, group := sudoInstallOwner(os.Getenv("USER"), runtime.GOOS, os.Getgid())
 
 	src := filepath.Join(tmpDir, pattern)
-	// The asset name carries a platform suffix on macOS; the command does not.
+	// Most asset names carry a platform suffix; the command does not.
 	dst := filepath.Join(targetDir, u.BinaryName)
 
 	if err := u.RunCmdPT("sudo", "install", "-m", "755",
@@ -449,18 +449,27 @@ func (u *Updater) binaryPattern() string {
 	return releaseAssetName(u.BinaryName, runtime.GOOS, runtime.GOARCH)
 }
 
-// releaseAssetName returns the name a release gives the binary
-// built for goos/goarch: <name>.exe on Windows, <name>-darwin-<arch> on macOS,
-// which is published for both amd64 and arm64, and <name> on Linux.
+// releaseAssetName returns the name a release gives the binary built for
+// goos/goarch:
+//
+//	linux/amd64       <name>
+//	windows/amd64     <name>.exe
+//	darwin/<arch>     <name>-darwin-<arch>
+//	linux/<arch>      <name>-linux-<arch>
+//	windows/<arch>    <name>-windows-<arch>.exe
+//	<os>/<arch>       <name>-<os>-<arch>
+//
+// The unsuffixed names are amd64 only: a platform whose asset a release does not
+// publish fails to download instead of installing another platform's binary.
 func releaseAssetName(name, goos, goarch string) string {
-	switch goos {
-	case "windows":
-		return name + ".exe"
-	case "darwin":
-		return name + "-darwin-" + goarch
-	default:
-		return name
+	suffix := "-" + goos + "-" + goarch
+	if goarch == "amd64" && (goos == "linux" || goos == "windows") {
+		suffix = ""
 	}
+	if goos == "windows" {
+		suffix += ".exe"
+	}
+	return name + suffix
 }
 
 // regenerateCompletion writes bash completion to the configured path.

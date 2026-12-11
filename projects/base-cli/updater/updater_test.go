@@ -623,6 +623,12 @@ func TestReleaseAssetName(t *testing.T) {
 		{"windows", "amd64", "mytool.exe"},
 		{"darwin", "amd64", "mytool-darwin-amd64"},
 		{"darwin", "arm64", "mytool-darwin-arm64"},
+		{"linux", "arm64", "mytool-linux-arm64"},
+		{"linux", "arm", "mytool-linux-arm"},
+		{"linux", "386", "mytool-linux-386"},
+		{"windows", "arm64", "mytool-windows-arm64.exe"},
+		{"windows", "386", "mytool-windows-386.exe"},
+		{"freebsd", "amd64", "mytool-freebsd-amd64"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.goos+"/"+tc.goarch, func(t *testing.T) {
