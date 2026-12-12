@@ -66,6 +66,15 @@ const (
 	tableGutter = 2
 )
 
+const (
+	// unknownFieldFormat is the --fields error: the name, then the known set.
+	unknownFieldFormat = "unknown field %q: %s"
+	// knownFieldsLead introduces the sorted field names in that error.
+	knownFieldsLead = "known fields are "
+	// noFieldsAvailable is that error's list when the result offers no fields.
+	noFieldsAvailable = "no fields are available"
+)
+
 // Column declares one renderable field of a result.
 type Column struct {
 	// Field is the JSON field name in the rendered value, e.g. "displayName".
@@ -187,16 +196,13 @@ func (r *Renderer) project(columns []Column, value any, records []map[string]any
 		return columns, nil
 	}
 	declared := indexColumns(columns)
-	known := knownFieldNames(value, records)
-	for _, name := range r.KnownFields {
-		known[strings.ToLower(name)] = struct{}{}
-	}
+	known := knownFieldNames(columns, r.KnownFields, value, records)
 	cols := make([]Column, 0, len(r.Fields))
 	for _, name := range r.Fields {
 		col, ok := declared[strings.ToLower(name)]
 		if !ok {
 			if _, exists := known[strings.ToLower(name)]; !exists {
-				return nil, fmt.Errorf("unknown field %q: known fields are %s", name, knownFields(columns, r.KnownFields))
+				return nil, unknownFieldError(name, known)
 			}
 			col = Column{Field: name}
 		}
@@ -215,25 +221,25 @@ func indexColumns(columns []Column) map[string]Column {
 	return index
 }
 
-// knownFields renders the declared column and KnownFields names for an error
-// message, each listed once.
-func knownFields(columns []Column, extra []string) string {
-	seen := make(map[string]struct{}, len(columns)+len(extra))
-	names := make([]string, 0, len(columns)+len(extra))
-	for _, name := range extra {
-		if _, dup := seen[strings.ToLower(name)]; !dup {
-			seen[strings.ToLower(name)] = struct{}{}
-			names = append(names, name)
-		}
+// unknownFieldError reports a --fields name the result does not have, listing
+// the same names the check accepts.
+func unknownFieldError(name string, known map[string]string) error {
+	return fmt.Errorf(unknownFieldFormat, name, knownFieldsText(known))
+}
+
+// knownFieldsText lists the known field names, sorted and comma-separated, for
+// an error message. An empty set says there is nothing to choose from rather
+// than printing an empty list.
+func knownFieldsText(known map[string]string) string {
+	if len(known) == 0 {
+		return noFieldsAvailable
 	}
-	for _, col := range columns {
-		if _, dup := seen[strings.ToLower(col.Field)]; !dup {
-			seen[strings.ToLower(col.Field)] = struct{}{}
-			names = append(names, col.Field)
-		}
+	names := make([]string, 0, len(known))
+	for _, spelling := range known {
+		names = append(names, spelling)
 	}
 	sort.Strings(names)
-	return strings.Join(names, ", ")
+	return knownFieldsLead + strings.Join(names, ", ")
 }
 
 // renderJSON writes the result as JSON: verbatim when no projection was asked
