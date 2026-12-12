@@ -309,8 +309,8 @@ return output.NewRenderer(cmd).Render(items, columns) // or RenderItem for one r
   map-typed result has no static schema, so it is checked against its records
   plus `Renderer.KnownFields`: set that to the resource's field names to make
   `--fields` independent of which keys a response happened to carry. An
-  unknown field is a usage error listing the known ones; an empty entry (a
-  trailing comma) is ignored.
+  unknown field is a usage error listing every known one (or saying there are
+  none); an empty entry (a trailing comma) is ignored.
 - **Colour**: headers, `Accent` columns and `Classify` outcomes are coloured
   through `ui.PaletteFor`, so a table is plain under `--json`, `NO_COLOR`, or a
   redirected stdout. Coloured and plain tables have the same layout.

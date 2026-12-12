@@ -204,7 +204,7 @@ func TestRender_KnownFieldsOpenAMapResult(t *testing.T) {
 	}
 	r := &Renderer{Out: &bytes.Buffer{}, Fields: []string{"bogus"}, KnownFields: []string{"owner", "ID"}}
 	err := r.Render(empty, widgetColumns)
-	if want := `unknown field "bogus": known fields are ID, name, owner, updated`; err == nil || err.Error() != want {
+	if want := `unknown field "bogus": known fields are id, name, owner, updated`; err == nil || err.Error() != want {
 		t.Fatalf("err = %v, want %q", err, want)
 	}
 }
@@ -216,7 +216,7 @@ func TestRender_Errors(t *testing.T) {
 		value   any
 		wantErr string
 	}{
-		{"unknown field lists the declared ones", []string{"bogus"}, sampleWidgets(), `unknown field "bogus": known fields are id, name, updated`},
+		{"unknown field lists the declared ones", []string{"bogus"}, sampleWidgets(), `unknown field "bogus": known fields are active, count, extra, id, name, tags, updated`},
 		{"unencodable value", nil, make(chan int), "could not encode the result"},
 	}
 	for _, tt := range tests {
@@ -432,4 +432,69 @@ func stripANSI(s string) string {
 		b.WriteByte(s[i])
 	}
 	return b.String()
+}
+
+// fieldsRow is a struct result with a field no column declares.
+type fieldsRow struct {
+	Name  string `json:"name"`
+	Count int    `json:"count"`
+}
+
+// TestRender_UnknownFieldMessage proves the unknown-field error lists exactly
+// the names --fields accepts: declared columns, KnownFields, the Go type's
+// JSON fields and the record keys, each once, sorted, in their own spelling.
+func TestRender_UnknownFieldMessage(t *testing.T) {
+	displayRecords := []map[string]any{{"displayname": "a"}}
+	tests := []struct {
+		name    string
+		value   any
+		cols    []Column
+		known   []string
+		item    bool
+		wantErr string
+	}{
+		{
+			name:    "struct with no columns lists every JSON field",
+			value:   []fieldsRow{{"a", 1}},
+			wantErr: `unknown field "nope": known fields are count, name`,
+		},
+		{
+			name:    "struct with some columns also lists the other struct fields",
+			value:   []fieldsRow{{"a", 1}},
+			cols:    []Column{{Field: "name"}},
+			wantErr: `unknown field "nope": known fields are count, name`,
+		},
+		{
+			name:    "map item lists its keys and KnownFields",
+			value:   map[string]any{"x": 1},
+			known:   []string{"owner"},
+			item:    true,
+			wantErr: `unknown field "nope": known fields are owner, x`,
+		},
+		{
+			name:    "case clash is listed once in the column's spelling",
+			value:   displayRecords,
+			cols:    []Column{{Field: "displayName"}},
+			wantErr: `unknown field "nope": known fields are displayName`,
+		},
+		{
+			name:    "empty result with no type information says so",
+			value:   []map[string]any{},
+			wantErr: `unknown field "nope": no fields are available`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := &Renderer{Out: &bytes.Buffer{}, JSON: true, Fields: []string{"nope"}, KnownFields: tt.known}
+			var err error
+			if tt.item {
+				err = r.RenderItem(tt.value, tt.cols)
+			} else {
+				err = r.Render(tt.value, tt.cols)
+			}
+			if err == nil || err.Error() != tt.wantErr {
+				t.Fatalf("err = %v, want %q", err, tt.wantErr)
+			}
+		})
+	}
 }

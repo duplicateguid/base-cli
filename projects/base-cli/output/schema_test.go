@@ -79,18 +79,57 @@ func TestElementType(t *testing.T) {
 }
 
 func TestKnownFieldNames(t *testing.T) {
-	if got := knownFieldNames(nil, nil); len(got) != 0 {
-		t.Errorf("knownFieldNames(nil, nil) = %v, want empty", got)
+	tests := []struct {
+		name    string
+		columns []Column
+		extra   []string
+		value   any
+		records []map[string]any
+		want    map[string]string
+	}{
+		{name: "nothing known", want: map[string]string{}},
+		{name: "records only", records: []map[string]any{{"Dynamic": 1}},
+			want: map[string]string{"dynamic": "Dynamic"}},
+		{name: "struct slice has its type fields", value: []widget{},
+			want: map[string]string{"id": "id", "name": "name", "updated": "updated", "tags": "tags",
+				"active": "active", "count": "count", "extra": "extra"}},
+		{name: "columns and extras come first", columns: []Column{{Field: "displayName"}},
+			extra: []string{"Owner"}, records: []map[string]any{{"displayname": "a"}},
+			want: map[string]string{"displayname": "displayName", "owner": "Owner"}},
+		{name: "column spelling beats a later clash", columns: []Column{{Field: "ID"}},
+			extra: []string{"id"}, value: []widget{}, want: map[string]string{"id": "ID", "name": "name",
+				"updated": "updated", "tags": "tags", "active": "active", "count": "count", "extra": "extra"}},
+		{name: "record clash keeps a stable spelling", records: []map[string]any{{"Key": 1}, {"key": 2}},
+			want: map[string]string{"key": "Key"}},
 	}
-	got := knownFieldNames([]map[string]any{}, []map[string]any{{"Dynamic": 1}})
-	if _, ok := got["dynamic"]; !ok || len(got) != 1 {
-		t.Errorf("knownFieldNames(records only) = %v, want just dynamic", got)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := knownFieldNames(tt.columns, tt.extra, tt.value, tt.records)
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("knownFieldNames() = %v, want %v", got, tt.want)
+			}
+		})
 	}
-	got = knownFieldNames([]widget{}, nil)
-	for _, name := range []string{"id", "name", "updated", "tags", "active", "count", "extra"} {
-		if _, ok := got[name]; !ok {
-			t.Errorf("knownFieldNames([]widget{}) missing %q", name)
-		}
+}
+
+// TestKnownFieldsText proves the error's list is sorted, names each field
+// once, and says so when there is nothing to list.
+func TestKnownFieldsText(t *testing.T) {
+	tests := []struct {
+		name  string
+		known map[string]string
+		want  string
+	}{
+		{name: "empty says there are none", known: map[string]string{}, want: noFieldsAvailable},
+		{name: "sorted by spelling", known: map[string]string{"b": "b", "a": "Alpha", "c": "c"},
+			want: knownFieldsLead + "Alpha, b, c"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := knownFieldsText(tt.known); got != tt.want {
+				t.Errorf("knownFieldsText() = %q, want %q", got, tt.want)
+			}
+		})
 	}
 }
 

@@ -2,32 +2,63 @@ package output
 
 import (
 	"reflect"
+	"sort"
 	"strings"
 )
 
 // jsonTagKey is the struct tag encoding/json reads field names from.
 const jsonTagKey = "json"
 
-// knownFieldNames is every field --fields may name for value: those present
-// in its records, plus every field its Go type would encode. The type matters
-// because the records alone under-report — an empty collection has no records
-// at all, and an omitempty field absent from every row leaves no key — so a
-// valid field would otherwise be rejected only when the data happened to lack
-// it. Names are keyed lower-cased, matching --fields' case-insensitivity.
-func knownFieldNames(value any, records []map[string]any) map[string]struct{} {
-	known := make(map[string]struct{})
-	for _, record := range records {
-		for name := range record {
-			known[strings.ToLower(name)] = struct{}{}
+// knownFieldNames is every field --fields may name for a result, keyed by its
+// lower-cased name (--fields is case-insensitive) and mapped to the spelling
+// to show for it. The sources are, in precedence order: the declared columns,
+// the renderer's KnownFields, the names value's Go type would encode, and the
+// keys present in its records. The first spelling seen wins, so a name that
+// appears in several sources is shown once, in the spelling of the earliest.
+//
+// The type matters because the records alone under-report — an empty
+// collection has no records at all, and an omitempty field absent from every
+// row leaves no key — so a valid field would otherwise be rejected only when
+// the data happened to lack it.
+func knownFieldNames(columns []Column, extra []string, value any, records []map[string]any) map[string]string {
+	known := make(map[string]string)
+	for _, col := range columns {
+		addKnownField(known, col.Field)
+	}
+	for _, name := range extra {
+		addKnownField(known, name)
+	}
+	if value != nil {
+		for _, name := range typeFields(elementType(reflect.TypeOf(value))) {
+			addKnownField(known, name)
 		}
 	}
-	if value == nil {
-		return known
-	}
-	for _, name := range typeFields(elementType(reflect.TypeOf(value))) {
-		known[strings.ToLower(name)] = struct{}{}
+	for _, name := range recordKeys(records) {
+		addKnownField(known, name)
 	}
 	return known
+}
+
+// addKnownField records name under its lower-cased key unless that key is
+// already known, so the earliest spelling is kept.
+func addKnownField(known map[string]string, name string) {
+	key := strings.ToLower(name)
+	if _, seen := known[key]; !seen {
+		known[key] = name
+	}
+}
+
+// recordKeys lists every key the records carry, sorted, so that when two keys
+// differ only in case the spelling chosen does not depend on map iteration.
+func recordKeys(records []map[string]any) []string {
+	var keys []string
+	for _, record := range records {
+		for name := range record {
+			keys = append(keys, name)
+		}
+	}
+	sort.Strings(keys)
+	return keys
 }
 
 // elementType unwraps pointers and one level of slice or array to the type a
