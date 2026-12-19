@@ -1,0 +1,28 @@
+items:
+  - col: col-7
+    icon: bento/rocket_launch
+    title: Two calls
+    description: "`basecli.New` builds the root command from `Options`, and `basecli.Execute` runs it with fang-styled help and errors and maps the result to an exit code."
+    badges: [ cobra, fang, Exit codes ]
+    link: docs/getting-started/
+
+  - col: col-5
+    icon: bento/shield
+    title: Self-update from GitHub releases
+    description: The `updater` package checks releases through `gh`, replaces the binary and re-executes it.
+    badges: [ gh, Release assets ]
+    link: docs/self-update/
+
+  - col: col-5
+    icon: bento/extension
+    title: Building blocks
+    description: Strict typed config, table and `--json` output, pickers, preflight checks and a shared palette.
+    badges: [ config, output, picker, preflight, ui ]
+    link: docs/packages/
+
+  - col: col-7
+    icon: bento/palette
+    title: Plain when it should be
+    description: Styles, spinners and prompts degrade to plain text off a terminal, under `NO_COLOR`, in CI, or when `--json` is asked for.
+    badges: [ NO_COLOR, TTY aware ]
+    link: docs/ui/
