@@ -8,7 +8,7 @@ description: Root construction, self-update, the `version`, `completion`, `updat
 
 btn_primary:
   label: Get started
-  url: /docs/getting-started/
+  url: docs/getting-started/
 
 btn_secondary:
   label: GitHub
