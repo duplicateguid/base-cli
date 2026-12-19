@@ -18,6 +18,11 @@ if err := basecli.Execute(context.Background(), root); err != nil {
 }
 ```
 
+## Documentation
+
+This README is also published as a Hugo site in [`docs/`](docs/content/docs/_index.md), split into pages. Run
+`task docs:serve` to read it locally at http://localhost:1313.
+
 ## Install
 
 ```sh

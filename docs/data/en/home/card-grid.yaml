@@ -1,0 +1,32 @@
+header:
+  title: Where to go next
+  description: Wire up a CLI, then reach for the sub-packages as you need them.
+
+items:
+  - icon: build/terminal
+    title: The Options surface
+    description: Every field that shapes the root command.
+    link:
+      label: Read
+      url: docs/options/
+
+  - icon: menu_book
+    title: Self-update
+    description: Release checks and the assets to publish.
+    link:
+      label: Read
+      url: docs/self-update/
+
+  - icon: science
+    title: Output
+    description: Tables, `--json`, `--fields` and `--wide`.
+    link:
+      label: Read
+      url: docs/output/
+
+  - icon: build/web
+    title: Exit codes
+    description: How errors become exit codes.
+    link:
+      label: Read
+      url: docs/exit-codes/

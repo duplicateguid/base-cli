@@ -1,0 +1,45 @@
+# Sidebar of the docs section. `page` is the content path of each page; the
+# order here is the order of the sidebar and of the previous/next links.
+- title: Documentation
+  pages:
+    - title: Overview
+      page: /docs
+    - title: Getting started
+      page: /docs/getting-started
+
+- title: The root command
+  pages:
+    - title: The Options surface
+      page: /docs/options
+    - title: Self-update
+      page: /docs/self-update
+    - title: The commands command
+      page: /docs/commands-command
+    - title: Standard global flags
+      page: /docs/global-flags
+    - title: Shell completion helpers
+      page: /docs/completion
+    - title: Exit codes
+      page: /docs/exit-codes
+
+- title: Sub-packages
+  pages:
+    - title: Overview
+      page: /docs/packages
+    - title: Configuration
+      page: /docs/configuration
+    - title: Output
+      page: /docs/output
+    - title: Palette and progress
+      page: /docs/ui
+    - title: Pickers
+      page: /docs/picker
+    - title: Preflight
+      page: /docs/preflight
+
+- title: Project
+  pages:
+    - title: Building and dependencies
+      page: /docs/building
+    - title: Contributing
+      page: /docs/contributing

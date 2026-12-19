@@ -1,0 +1,15 @@
+badge: Go library · cobra · Self-update
+
+svg: hero.svg
+
+title: Shared scaffolding <br/> for Go CLIs
+
+description: Root construction, self-update, the `version`, `completion`, `update` and `commands` commands, and styled help and errors, behind two calls.
+
+btn_primary:
+  label: Get started
+  url: /docs/getting-started/
+
+btn_secondary:
+  label: GitHub
+  url: https://github.com/duplicateguid/base-cli
