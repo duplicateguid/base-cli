@@ -5,12 +5,29 @@ vars:
   COVERAGE: '{{.ROOT_DIR}}/artifacts/coverage.out'
   MIN_COVERAGE: '85'
   MODULE_DIR: projects/base-cli
+  # Set by gol: `--skip-validation` and `--verbose`.
+  SKIP_VALIDATION_ARG: '{{.SKIP_VALIDATION_ARG | default ""}}'
+  VERBOSE_ARG: '{{.VERBOSE_ARG | default ""}}'
 
 tasks:
   default:
     cmds:
       - task: build
       - task: test
+
+  build-projects:
+    desc: Build and check every project; `gol build projects` runs this
+    deps: [build-base-cli]
+
+  build-base-cli:
+    # A library has no program for `gol build go` to build, so this runs the
+    # checks and compiles the packages itself.
+    desc: Check base-cli and compile it for each supported platform
+    vars:
+      CHECKS: '{{if not .SKIP_VALIDATION_ARG}}test{{end}} build'
+    cmds:
+      - for: { var: CHECKS }
+        task: '{{.ITEM}}'
 
   fmt:
     desc: Format all Go sources

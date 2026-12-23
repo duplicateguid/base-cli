@@ -25,8 +25,59 @@ jobs:
       contents: read
       pull-requests: read
 
-  test:
-    name: Test and build
-    uses: ./.github/workflows/test_build.yaml
+  # `gol build projects`, which runs build-projects in Taskfile.yml. A library has
+  # no files to release, so golem publishes nothing; the tag job releases it.
+  ci:
+    uses: duplicateguid/golem/.github/workflows/golem-ci.yaml@v1
+    # GitHub wants the full list even with publishing off. Each job inside takes
+    # only what it needs.
     permissions:
-      contents: read
+      actions: write
+      contents: write
+      packages: write
+      pages: write
+      id-token: write
+    with:
+      publish: false
+      docs-path: .no-docs # docs.yaml builds the site, with a newer Hugo
+
+  # Go finds a module in a subdirectory by tags prefixed with that directory.
+  tag:
+    name: Tag the Go module
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out version.yaml
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: /version.yaml
+          sparse-checkout-cone-mode: false
+      - name: Create the tag, unless this version has one
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          number() { sed -n "s/^$1: *\([0-9][0-9]*\) *$/\1/p" version.yaml; }
+          version="$(number major).$(number minor).$(number patch)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::cannot read version.yaml"; exit 1; }
+          tag="projects/base-cli/v$version"
+          refs="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq '.[].ref')"
+          if grep -qxF "refs/tags/$tag" <<<"$refs"; then
+            echo "::notice::$tag already exists; raise version.yaml to release."
+            exit 0
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"
+
+  # Last, so that every job above has a time. It also runs after a failure.
+  stats:
+    needs: [ci, tag]
+    if: ${{ !cancelled() }}
+    uses: duplicateguid/golem/.github/workflows/golem-stats.yaml@v1
+    permissions:
+      contents: write
+      actions: read

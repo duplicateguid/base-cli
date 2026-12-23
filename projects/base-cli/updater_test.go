@@ -8,7 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/duplicateguid/base-cli/projects/base-cli/updater"
+	"udit.ca/base-cli/updater"
 )
 
 func TestStateDirFunc(t *testing.T) {

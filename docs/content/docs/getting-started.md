@@ -5,13 +5,18 @@ title: "Getting started"
 ## Install
 
 ```sh
-go get github.com/duplicateguid/base-cli/projects/base-cli
+go get udit.ca/base-cli
 ```
 
 The module lives in `projects/base-cli` and requires the Go version declared in
 its `go.mod`. Its version tags carry that directory as a prefix
 (`projects/base-cli/vX.Y.Z`); `go get` takes the plain version, as in
-`...@vX.Y.Z`. Until the first tag is published, it resolves a pseudo-version.
+`...@vX.Y.Z`.
+
+The import path is served by https://udit.ca/base-cli/. Versions up to v0.1.2 have
+the old path, `github.com/duplicateguid/base-cli/projects/base-cli`; to move to
+v0.2.0, replace it in your imports, your `go.mod` and your `-X` flags. The new path
+needs Go 1.25 or newer.
 
 ## `Execute` — styled help and errors with `fang`
 

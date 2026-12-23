@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/duplicateguid/base-cli/projects/base-cli/updater"
+	"udit.ca/base-cli/updater"
 )
 
 // configDirName is the conventional per-user configuration directory.
