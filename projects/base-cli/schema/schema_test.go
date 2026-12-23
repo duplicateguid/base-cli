@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/duplicateguid/base-cli/projects/base-cli/config"
-	"github.com/duplicateguid/base-cli/projects/base-cli/schema/testdata/other"
 	"github.com/invopop/jsonschema"
+	"udit.ca/base-cli/config"
+	"udit.ca/base-cli/schema/testdata/other"
 )
 
 type server struct {

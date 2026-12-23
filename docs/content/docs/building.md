@@ -7,10 +7,10 @@ title: "Building and dependencies"
 Stamp either the package-level variables or `Options.Build`:
 
 ```
--X github.com/duplicateguid/base-cli/projects/base-cli.Version=<semver>
--X github.com/duplicateguid/base-cli/projects/base-cli.GitCommit=<short-sha>
--X github.com/duplicateguid/base-cli/projects/base-cli.BuildDate=<YYYY-MM-DD>
--X github.com/duplicateguid/base-cli/projects/base-cli.ReleaseVersion=<release-semver>
+-X udit.ca/base-cli.Version=<semver>
+-X udit.ca/base-cli.GitCommit=<short-sha>
+-X udit.ca/base-cli.BuildDate=<YYYY-MM-DD>
+-X udit.ca/base-cli.ReleaseVersion=<release-semver>
 ```
 
 `ReleaseVersion` is the containing multi-CLI release, which may differ from the

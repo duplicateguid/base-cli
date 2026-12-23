@@ -1,5 +1,9 @@
 # base-cli
 
+<p align="center">
+  <a href="https://github.com/duplicateguid/base-cli/tree/golem-stats"><img src="https://github.com/duplicateguid/base-cli/raw/golem-stats/stats.svg" alt="Builds of base-cli in the last 30 days"></a>
+</p>
+
 `base-cli` is shared cobra/updater scaffolding for Go CLIs. It
 holds the wiring every CLI would otherwise hand-copy — root construction, the
 auto-update `PersistentPreRunE` hook, the `version` / `completion` / `update` /
@@ -26,13 +30,18 @@ This README is also published as a Hugo site in [`docs/`](docs/content/docs/_ind
 ## Install
 
 ```sh
-go get github.com/duplicateguid/base-cli/projects/base-cli
+go get udit.ca/base-cli
 ```
 
 The module lives in `projects/base-cli` and requires the Go version declared in
 its `go.mod`. Its version tags carry that directory as a prefix
 (`projects/base-cli/vX.Y.Z`); `go get` takes the plain version, as in
-`...@vX.Y.Z`. Until the first tag is published, it resolves a pseudo-version.
+`...@vX.Y.Z`.
+
+The import path is served by https://udit.ca/base-cli/. Versions up to v0.1.2 have
+the old path, `github.com/duplicateguid/base-cli/projects/base-cli`; to move to
+v0.2.0, replace it in your imports, your `go.mod` and your `-X` flags. The new path
+needs Go 1.25 or newer.
 
 ## Why `updater` is a separate package
 
@@ -465,10 +474,10 @@ failures. `basecli.ExitStatus(execute, fallback)` runs `execute` and returns the
 Stamp either the package-level variables or `Options.Build`:
 
 ```
--X github.com/duplicateguid/base-cli/projects/base-cli.Version=<semver>
--X github.com/duplicateguid/base-cli/projects/base-cli.GitCommit=<short-sha>
--X github.com/duplicateguid/base-cli/projects/base-cli.BuildDate=<YYYY-MM-DD>
--X github.com/duplicateguid/base-cli/projects/base-cli.ReleaseVersion=<release-semver>
+-X udit.ca/base-cli.Version=<semver>
+-X udit.ca/base-cli.GitCommit=<short-sha>
+-X udit.ca/base-cli.BuildDate=<YYYY-MM-DD>
+-X udit.ca/base-cli.ReleaseVersion=<release-semver>
 ```
 
 `ReleaseVersion` is the containing multi-CLI release, which may differ from the
@@ -531,6 +540,10 @@ the repository root, runs the checks in `projects/base-cli`:
 | `task test` | `gofmt` check, `go vet`, race tests, and an 85% statement coverage gate |
 | `task build` | Compiles every package for Linux, macOS and Windows |
 | `task fmt` | Formats the sources |
+| `gol build projects` | `task test`, then `task build`, as CI runs them; needs [golem](https://github.com/duplicateguid/golem) |
+
+To release, raise the root `version.yaml` and merge. CI then tags the module
+`projects/base-cli/vX.Y.Z`; there are no GitHub releases.
 
 `ui` has the lowest coverage (about 80%): the uncovered statements are the
 `bubbletea` program loop and the `huh` confirm run, which need a real TTY. The
