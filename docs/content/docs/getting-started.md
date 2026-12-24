@@ -30,7 +30,7 @@ major). fang restyles help and usage; base-cli keeps everything else:
 | Help / usage layout | fang |
 | `version` command and its output format | base-cli (fang's `--version` flag is disabled; `EnableVersionFlag` still opts in to cobra's) |
 | `completion` command | base-cli (cobra's default is suppressed by it, as before) |
-| `commands` command | base-cli — added by `New`, visible; see [above](commands-command.md) |
+| `commands` command | base-cli — added by `New`, visible; see [The commands command](commands-command.md) |
 | `man` command | base-cli — added by `Execute` (not `New`) unless the CLI has its own; hidden, writes a roff page to the command's output stream, and bypasses the Setup hook and auto-update (fang's own is disabled) |
 | Error printing | base-cli's `ErrorHandler`, called exactly once |
 | Exit code | the caller — `Execute` returns the command tree's error unchanged and never calls `os.Exit` |
