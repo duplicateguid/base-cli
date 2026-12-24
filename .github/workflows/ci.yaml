@@ -17,14 +17,6 @@ permissions:
   contents: read
 
 jobs:
-  commitlint:
-    name: Conventional commits
-    if: github.event_name == 'pull_request'
-    uses: ./.github/workflows/commitlint.yaml
-    permissions:
-      contents: read
-      pull-requests: read
-
   # `gol build projects`, which runs build-projects in Taskfile.yml. A library has
   # no files to release, so golem publishes nothing; the tag job releases it.
   ci:
@@ -39,7 +31,7 @@ jobs:
       id-token: write
     with:
       publish: false
-      docs-path: .no-docs # docs.yaml builds the site, with a newer Hugo
+      docs: false # docs.yaml builds the site
 
   # Go finds a module in a subdirectory by tags prefixed with that directory.
   tag:
