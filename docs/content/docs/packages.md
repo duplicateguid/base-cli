@@ -12,7 +12,7 @@ title: "Sub-packages"
   output goes through one of its colour-profile writers. `ui`'s `--json` signal
   is an explicit argument — `PaletteFor(w, machineOutput)` and
   `ProgressLineFor(w, quiet)`, normally fed by `output.JSONRequested(cmd)`;
-  `Execute`'s `WithPlainFlag` covers help and errors (below). `ui` also holds the
+  `Execute`'s `WithPlainFlag` covers [help and errors](getting-started.md#execute--styled-help-and-errors-with-fang). `ui` also holds the
   [colour palette](ui.md#the-colour-palette--uipalette) and the
   [progress line](ui.md#progress--uiprogressline).
 - **`base-cli/output`** — [table / `--json` / `--fields` / `--wide`
