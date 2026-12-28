@@ -8,6 +8,8 @@
 the wiring every CLI would otherwise hand-copy, behind two calls: `basecli.New` builds the root
 command and `basecli.Execute` runs it.
 
+https://github.com/user-attachments/assets/b638c6ad-9e20-4a61-977c-e57f4b8c7af3
+
 A CLI built on it gets:
 
 - `version`, `completion`, `update` and `commands` commands, plus a hidden `man`
