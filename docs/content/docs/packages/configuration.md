@@ -1,5 +1,8 @@
 ---
 title: "Configuration"
+description: "Strict typed YAML config files and their JSON Schema."
+icon: "settings"
+weight: 10
 ---
 
 `config.Load` decodes a YAML file over the CLI's own typed defaults:

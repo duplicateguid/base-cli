@@ -1,5 +1,8 @@
 ---
 title: "Contributing"
+description: "Run the checks, release and edit the documentation."
+icon: "handshake"
+weight: 20
 ---
 
 The Go version is pinned in `mise.toml`. [Task](https://taskfile.dev/), run from
