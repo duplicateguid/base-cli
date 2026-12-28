@@ -15,6 +15,10 @@ path = "udit.ca/arcane-docs"
 [params]
 description = "Shared cobra and self-update scaffolding for Go CLIs"
 
+# Fail the build on a link or anchor that matches no page.
+[params.render_hooks.link]
+errorLevel = "error"
+
 [params.footer]
 copyright = "© :YEAR: base-cli. Built with [**Lotus Docs**](https://github.com/colinwilson/lotusdocs)"
 

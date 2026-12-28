@@ -26,12 +26,12 @@ if err := basecli.Execute(context.Background(), root); err != nil {
 ## What it gives you
 
 - `basecli.New` builds the root command from `Options`. `basecli.Execute` runs it with fang-styled help
-  and errors, and maps the result to an [exit code](root-command/exit-codes.md).
+  and errors and returns the error, which your `main` turns into an [exit code](root-command/exit-codes.md).
 - [Self-update](root-command/self-update.md) checks GitHub releases through `gh`, replaces the binary and re-executes it.
 - [Sub-packages](packages/_index.md) give strict typed config, table and `--json` output, pickers, preflight
   checks and a shared palette.
-- Styles, spinners and prompts degrade to plain text off a terminal, under `NO_COLOR`, in CI, or when
-  `--json` is asked for.
+- Styles and spinners turn plain off a terminal or under `NO_COLOR`, and confirmation prompts refuse to
+  run without a terminal.
 
 ## Where to go next
 
