@@ -5,3 +5,5 @@ logs/
 docs/public/
 docs/resources/_gen/
 docs/.hugo_build.lock
+# Left out so each build takes the newest theme release
+docs/go.sum
