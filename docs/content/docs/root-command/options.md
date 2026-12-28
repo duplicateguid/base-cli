@@ -1,5 +1,8 @@
 ---
 title: "The Options surface"
+description: "Every field of Options, the setup hook and exempt commands."
+icon: "tune"
+weight: 10
 ---
 
 | Field | Type | Default | Purpose |

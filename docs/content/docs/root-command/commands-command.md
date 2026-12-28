@@ -1,5 +1,8 @@
 ---
 title: "The commands command"
+description: "Print the whole visible command tree in one call, as text or JSON."
+icon: "account_tree"
+weight: 30
 ---
 
 `<cli> commands` prints the whole visible command tree in one call, so a user

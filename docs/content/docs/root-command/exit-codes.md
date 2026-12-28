@@ -1,5 +1,8 @@
 ---
 title: "Exit codes"
+description: "Map errors to exit codes."
+icon: "logout"
+weight: 60
 ---
 
 A CLI whose exit status is a contract declares its own code type and returns

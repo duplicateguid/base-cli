@@ -1,5 +1,8 @@
 ---
 title: "Standard global flags"
+description: "The output and interaction flags every CLI registers on its root."
+icon: "flag"
+weight: 40
 ---
 
 Every base-cli-based CLI registers the same output and interaction flags on its

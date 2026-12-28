@@ -1,6 +1,11 @@
 ---
 title: "Sub-packages"
+description: "What each package beside the root package is for."
+icon: "inventory_2"
+weight: 30
 ---
+
+Each one is a separate Go package, so a CLI imports the ones it uses.
 
 - **`base-cli/ui`** — the shared presentation layer. `Styles` (lipgloss v2) that
   degrade to plain text off a TTY or when `NO_COLOR` is set, `Confirm` (huh v2)
@@ -12,7 +17,7 @@ title: "Sub-packages"
   output goes through one of its colour-profile writers. `ui`'s `--json` signal
   is an explicit argument — `PaletteFor(w, machineOutput)` and
   `ProgressLineFor(w, quiet)`, normally fed by `output.JSONRequested(cmd)`;
-  `Execute`'s `WithPlainFlag` covers [help and errors](getting-started.md#execute--styled-help-and-errors-with-fang). `ui` also holds the
+  `Execute`'s `WithPlainFlag` covers [help and errors](../getting-started.md#execute--styled-help-and-errors-with-fang). `ui` also holds the
   [colour palette](ui.md#the-colour-palette--uipalette) and the
   [progress line](ui.md#progress--uiprogressline).
 - **`base-cli/output`** — [table / `--json` / `--fields` / `--wide`

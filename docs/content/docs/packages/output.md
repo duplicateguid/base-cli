@@ -1,5 +1,8 @@
 ---
 title: "Output"
+description: "Table and JSON output with field selection."
+icon: "table_chart"
+weight: 20
 ---
 
 A command declares its result plus the columns a table shows by default, and

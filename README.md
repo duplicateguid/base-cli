@@ -60,33 +60,33 @@ Go version requirements and moving from the old `github.com/duplicateguid/...` i
 
 | Page | What it covers |
 |---|---|
-| [The Options surface](https://duplicateguid.github.io/base-cli/docs/options/) | Every field of `Options`, the setup hook, exempt commands |
-| [Self-update](https://duplicateguid.github.io/base-cli/docs/self-update/) | `UpdateOptions` and the release asset names to publish |
-| [The commands command](https://duplicateguid.github.io/base-cli/docs/commands-command/) | Printing the whole command tree, and its JSON schema |
-| [Standard global flags](https://duplicateguid.github.io/base-cli/docs/global-flags/) | `--json`, `--fields`, `--wide` and `--no-input` |
-| [Shell completion helpers](https://duplicateguid.github.io/base-cli/docs/completion/) | Dynamic and fixed completion candidates |
-| [Exit codes](https://duplicateguid.github.io/base-cli/docs/exit-codes/) | Mapping errors to exit codes |
+| [The Options surface](https://duplicateguid.github.io/base-cli/docs/root-command/options/) | Every field of `Options`, the setup hook, exempt commands |
+| [Self-update](https://duplicateguid.github.io/base-cli/docs/root-command/self-update/) | `UpdateOptions` and the release asset names to publish |
+| [The commands command](https://duplicateguid.github.io/base-cli/docs/root-command/commands-command/) | Printing the whole command tree, and its JSON schema |
+| [Standard global flags](https://duplicateguid.github.io/base-cli/docs/root-command/global-flags/) | `--json`, `--fields`, `--wide` and `--no-input` |
+| [Shell completion helpers](https://duplicateguid.github.io/base-cli/docs/root-command/completion/) | Dynamic and fixed completion candidates |
+| [Exit codes](https://duplicateguid.github.io/base-cli/docs/root-command/exit-codes/) | Mapping errors to exit codes |
 
 ### Sub-packages
 
 | Page | What it covers |
 |---|---|
 | [Overview](https://duplicateguid.github.io/base-cli/docs/packages/) | What each package is for |
-| [Configuration](https://duplicateguid.github.io/base-cli/docs/configuration/) | `config` and `schema`: strict YAML config files and their JSON Schema |
-| [Output](https://duplicateguid.github.io/base-cli/docs/output/) | `output`: tables, JSON and field selection |
-| [Palette and progress](https://duplicateguid.github.io/base-cli/docs/ui/) | `ui`: shared colours and the progress line |
-| [Pickers](https://duplicateguid.github.io/base-cli/docs/picker/) | `picker`: filterable selection prompts |
-| [Preflight](https://duplicateguid.github.io/base-cli/docs/preflight/) | `preflight`: checks for the external tools a command needs |
+| [Configuration](https://duplicateguid.github.io/base-cli/docs/packages/configuration/) | `config` and `schema`: strict YAML config files and their JSON Schema |
+| [Output](https://duplicateguid.github.io/base-cli/docs/packages/output/) | `output`: tables, JSON and field selection |
+| [Palette and progress](https://duplicateguid.github.io/base-cli/docs/packages/ui/) | `ui`: shared colours and the progress line |
+| [Pickers](https://duplicateguid.github.io/base-cli/docs/packages/picker/) | `picker`: filterable selection prompts |
+| [Preflight](https://duplicateguid.github.io/base-cli/docs/packages/preflight/) | `preflight`: checks for the external tools a command needs |
 
 ### Project
 
 | Page | What it covers |
 |---|---|
-| [Building and dependencies](https://duplicateguid.github.io/base-cli/docs/building/) | Build-time version variables, charm v2 import paths |
-| [Contributing](https://duplicateguid.github.io/base-cli/docs/contributing/) | Running the checks, releasing, editing the documentation |
+| [Building and dependencies](https://duplicateguid.github.io/base-cli/docs/project/building/) | Build-time version variables, charm v2 import paths |
+| [Contributing](https://duplicateguid.github.io/base-cli/docs/project/contributing/) | Running the checks, releasing, editing the documentation |
 
 ## Contributing
 
 Run `task test` and `task build` from the repository root before opening a pull request. The
 documentation source is in [`docs/`](docs/README.md). See
-[Contributing](https://duplicateguid.github.io/base-cli/docs/contributing/) for the rest.
+[Contributing](https://duplicateguid.github.io/base-cli/docs/project/contributing/) for the rest.

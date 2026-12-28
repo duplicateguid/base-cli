@@ -1,5 +1,8 @@
 ---
 title: "Self-update"
+description: "UpdateOptions and the release asset names to publish."
+icon: "system_update_alt"
+weight: 20
 ---
 
 `base-cli/updater` is about binary replacement. Folding cobra into it would force

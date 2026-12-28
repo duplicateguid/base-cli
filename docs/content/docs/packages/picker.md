@@ -1,5 +1,8 @@
 ---
 title: "Pickers"
+description: "Filterable selection prompts for choosing one or several items."
+icon: "checklist"
+weight: 40
 ---
 
 `picker.Select(title, items)` and `picker.MultiSelect(title, items)` show huh
