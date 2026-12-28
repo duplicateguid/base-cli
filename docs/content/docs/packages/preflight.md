@@ -1,5 +1,8 @@
 ---
 title: "Preflight"
+description: "Check the external tools a command needs before it runs."
+icon: "fact_check"
+weight: 50
 ---
 
 Checks that the external tools a command shells out to (`gh`, `kubectl`, …) are

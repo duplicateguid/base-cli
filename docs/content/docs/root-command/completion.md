@@ -1,5 +1,8 @@
 ---
 title: "Shell completion helpers"
+description: "Dynamic and fixed completion candidates."
+icon: "keyboard_tab"
+weight: 50
 ---
 
 For dynamic completion (candidates fetched from an API or a cache), wrap the

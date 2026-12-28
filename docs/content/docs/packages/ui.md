@@ -1,5 +1,8 @@
 ---
 title: "Palette and progress"
+description: "The shared colour palette and the progress line."
+icon: "palette"
+weight: 30
 ---
 
 ## The colour palette — `ui.Palette`

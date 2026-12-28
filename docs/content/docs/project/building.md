@@ -1,5 +1,8 @@
 ---
 title: "Building and dependencies"
+description: "Build-time version variables and the charm v2 import paths."
+icon: "build"
+weight: 10
 ---
 
 ## Build-time variables

@@ -1,5 +1,8 @@
 ---
 title: "Getting started"
+description: "Install base-cli and run a CLI with styled help and errors."
+icon: "rocket_launch"
+weight: 10
 ---
 
 ## Install
@@ -30,7 +33,7 @@ major). fang restyles help and usage; base-cli keeps everything else:
 | Help / usage layout | fang |
 | `version` command and its output format | base-cli (fang's `--version` flag is disabled; `EnableVersionFlag` still opts in to cobra's) |
 | `completion` command | base-cli (cobra's default is suppressed by it, as before) |
-| `commands` command | base-cli — added by `New`, visible; see [The commands command](commands-command.md) |
+| `commands` command | base-cli — added by `New`, visible; see [The commands command](root-command/commands-command.md) |
 | `man` command | base-cli — added by `Execute` (not `New`) unless the CLI has its own; hidden, writes a roff page to the command's output stream, and bypasses the Setup hook and auto-update (fang's own is disabled) |
 | Error printing | base-cli's `ErrorHandler`, called exactly once |
 | Exit code | the caller — `Execute` returns the command tree's error unchanged and never calls `os.Exit` |
@@ -48,7 +51,7 @@ layout off a terminal and no colour under `NO_COLOR` or a plain flag.
 | `WithErrorHandler(h)` | For a CLI that owns its error format: replace the error printer (`func(w io.Writer, styles fang.Styles, err error)`); `w` is a colour-profile writer over the root's error stream. |
 
 A CLI with an exit-code contract maps the returned error itself and must not
-print it again — see [Exit codes](exit-codes.md):
+print it again — see [Exit codes](root-command/exit-codes.md):
 
 ```go
 os.Exit(basecli.ExitStatus(cmd.Execute, basecli.ExitUsage)) // 0 for nil
