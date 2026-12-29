@@ -92,3 +92,7 @@ Go version requirements and moving from the old `github.com/duplicateguid/...` i
 Run `task test` and `task build` from the repository root before opening a pull request. The
 documentation source is in [`docs/`](docs/README.md). See
 [Contributing](https://duplicateguid.github.io/base-cli/docs/project/contributing/) for the rest.
+
+## License
+
+base-cli is licensed under the [Apache License 2.0](LICENSE).
